@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+
+    <link rel="icon" href="./icon.png">
+    <title>IHome</title>
+    <script src="./aes-crypto.js"></script>
+</head>
+<body>
+<style>
+    .loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(255, 255, 255, 0.5);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+    }
+
+    .loading .spinner {
+        border: 4px solid rgb(24, 144, 255);
+        border-top: 4px solid #fff;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+</style>
+<script>
+  // 显示loading圈圈
+  document.body.innerHTML += '<div class="loading"><div class="spinner"></div></div>';
+
+  (async () => {
+    let paramsKey = localStorage.getItem("paramsKey");
+    if (!paramsKey) {
+      let key = prompt("请输入密钥");
+      if (!key) throw new Error("paramsKey not found in localStorage");
+      localStorage.setItem("paramsKey", key);
+      paramsKey = key;
+    }
+    fetch('https://path.paper-cranes.cn/')
+      .then(res => res.json())
+      .then(json => {
+        (async () => {
+
+          const decrypted2 = await aesDecrypt(json, paramsKey);
+          window.location.replace(decrypted2);
+        })();
+      });
+  })();
+</script>
+</body>
+</html>
